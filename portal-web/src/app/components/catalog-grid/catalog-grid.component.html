@@ -1,0 +1,20 @@
+@if (applications().length === 0) {
+  <p class="empty-state">No applications match the current scopes and search.</p>
+} @else {
+  <div class="catalog-grid">
+    @for (application of applications(); track application.id) {
+      <article class="app-card">
+        <div class="card-topline">
+          <span>{{ application.category }}</span>
+          <app-status-badge [status]="application.status" />
+        </div>
+        <h3>{{ application.displayName }}</h3>
+        <p>{{ application.description }}</p>
+        <div class="card-footer">
+          <span>{{ application.requiredScope || 'Public access' }}</span>
+          <a [href]="application.launchUrl" target="_blank" rel="noreferrer">Open <span aria-hidden="true">-&gt;</span></a>
+        </div>
+      </article>
+    }
+  </div>
+}

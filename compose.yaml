@@ -1,0 +1,65 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: portal
+      POSTGRES_USER: portal
+      POSTGRES_PASSWORD: portal-local
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U portal -d portal"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    volumes:
+      - portal-db:/var/lib/postgresql/data
+
+  activity-service:
+    build: ./activity-service
+    environment:
+      PORT: 8081
+      DB_URL: jdbc:postgresql://postgres:5432/portal
+      DB_USER: portal
+      DB_PASSWORD: portal-local
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8081/actuator/health/readiness"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  catalog-service:
+    build: ./catalog-service
+    environment:
+      PORT: 8080
+      DB_URL: jdbc:postgresql://postgres:5432/portal
+      DB_USER: portal
+      DB_PASSWORD: portal-local
+      ACTIVITY_SERVICE_URL: http://activity-service:8081
+      CORS_ALLOWED_ORIGINS: http://localhost:4200,http://localhost:8088
+    ports:
+      - "8080:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      activity-service:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  portal-web:
+    build: ./portal-web
+    ports:
+      - "8088:8080"
+    depends_on:
+      catalog-service:
+        condition: service_healthy
+      activity-service:
+        condition: service_healthy
+
+volumes:
+  portal-db:

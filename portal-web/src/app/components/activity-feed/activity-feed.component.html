@@ -1,0 +1,13 @@
+@if (events().length === 0) {
+  <p class="empty-state">No catalog changes have been delivered yet.</p>
+} @else {
+  <ol class="activity-list">
+    @for (event of events(); track event.eventId) {
+      <li>
+        <span class="event-marker" aria-hidden="true"></span>
+        <div><strong>{{ label(event.eventType) }}</strong><small>{{ event.actor }} - {{ event.occurredAt | date:'medium' }}</small></div>
+        <code>{{ event.aggregateId }}</code>
+      </li>
+    }
+  </ol>
+}

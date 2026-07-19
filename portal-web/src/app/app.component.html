@@ -1,0 +1,66 @@
+<div class="portal-shell">
+  <header class="topbar">
+    <a class="brand" href="#main-content" aria-label="Platform home">
+      <span class="brand-mark">PX</span>
+      <span><strong>Platform Experience</strong><small>Developer portal reference</small></span>
+    </a>
+    <div class="service-state" aria-label="Event delivery state">
+      <span><b>{{ outboxPending() }}</b> pending</span>
+      <span><b>{{ outboxDelivered() }}</b> delivered</span>
+      <button type="button" (click)="refresh()">Refresh</button>
+    </div>
+  </header>
+
+  <aside class="sidebar" aria-label="Portal access configuration">
+    <p class="eyebrow">Access simulation</p>
+    <h2>Entitlement scopes</h2>
+    <p class="aside-copy">Change the active scopes to verify that navigation is composed by the backend.</p>
+    <app-scope-selector [selected]="activeScopes()" (selectedChange)="changeScopes($event)" />
+    <div class="boundary-note">
+      <strong>Platform boundary</strong>
+      <span>Angular renders the shell. Java owns catalog rules, access filtering, and reliable activity delivery.</span>
+    </div>
+  </aside>
+
+  <main id="main-content">
+    <section class="hero">
+      <div>
+        <p class="eyebrow">Shared application platform</p>
+        <h1>One shell for governed<br>enterprise experiences.</h1>
+        <p>Catalog discovery, entitlement-aware navigation, service state, and traceable platform changes in a reusable Angular interface.</p>
+      </div>
+      <dl class="hero-stats">
+        <div><dt>{{ visibleApplications().length }}</dt><dd>visible apps</dd></div>
+        <div><dt>{{ navigationGroups().length }}</dt><dd>navigation groups</dd></div>
+        <div><dt>2</dt><dd>Java services</dd></div>
+      </dl>
+    </section>
+
+    @if (error()) {
+      <div class="error-banner" role="alert">{{ error() }}</div>
+    }
+
+    <section class="catalog-section" aria-labelledby="catalog-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">Application catalog</p><h2 id="catalog-title">Available to this user</h2></div>
+        <label class="search-field">
+          <span class="sr-only">Search applications</span>
+          <input type="search" placeholder="Search apps or categories" [value]="query()" (input)="updateQuery($event)">
+        </label>
+      </div>
+      @if (loading()) {
+        <p class="loading-state">Loading platform data...</p>
+      } @else {
+        <app-catalog-grid [applications]="visibleApplications()" />
+      }
+    </section>
+
+    <section class="activity-section" aria-labelledby="activity-title">
+      <div class="section-heading">
+        <div><p class="eyebrow">Distributed workflow</p><h2 id="activity-title">Recent platform activity</h2></div>
+        <p>Events are persisted to an outbox, retried with backoff, and ingested idempotently.</p>
+      </div>
+      <app-activity-feed [events]="activities()" />
+    </section>
+  </main>
+</div>

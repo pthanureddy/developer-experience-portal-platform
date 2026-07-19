@@ -1,0 +1,18 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap');
+
+:root {
+  --ink: #13241f;
+  --muted: #63716b;
+  --accent: #de6a35;
+  --line: #d8ddd7;
+  color: var(--ink);
+  background: #f8f9f6;
+  font-family: 'DM Sans', Arial, sans-serif;
+  font-synthesis: none;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; min-width: 320px; }
+h1, h2, h3, strong { font-family: 'Manrope', Arial, sans-serif; }
+button, input { font: inherit; }

@@ -1,0 +1,26 @@
+### Entitlement-aware navigation
+GET http://localhost:8080/api/v1/navigation?scopes=analytics:read,developer:admin
+
+### Search catalog
+GET http://localhost:8080/api/v1/catalog?query=developer
+
+### Register an application and create an outbox event
+POST http://localhost:8080/api/v1/catalog
+Content-Type: application/json
+X-Actor: platform-team
+
+{
+  "slug": "release-center",
+  "displayName": "Release Center",
+  "description": "Inspect release readiness and deployment status.",
+  "launchUrl": "https://portal.example.com/apps/release-center",
+  "category": "Platform Tools",
+  "requiredScope": "developer:admin",
+  "status": "AVAILABLE"
+}
+
+### Inspect delivery state
+GET http://localhost:8080/api/v1/outbox/status
+
+### Read idempotently ingested activity
+GET http://localhost:8081/api/v1/events

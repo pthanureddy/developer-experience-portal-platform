@@ -1,0 +1,6 @@
+.scope-list { display: grid; gap: 8px; }
+label { display: flex; gap: 10px; align-items: center; padding: 10px; border: 1px solid var(--line); background: white; cursor: pointer; }
+input { width: 17px; height: 17px; accent-color: var(--accent); }
+strong, small { display: block; }
+strong { font-size: .86rem; }
+small { color: var(--muted); margin-top: 2px; font-size: .68rem; }

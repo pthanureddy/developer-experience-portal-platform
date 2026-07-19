@@ -1,0 +1,8 @@
+.activity-list { list-style: none; padding: 0; margin: 0; border-top: 1px solid var(--line); }
+li { display: grid; grid-template-columns: 12px 1fr auto; gap: 14px; align-items: center; padding: 15px 4px; border-bottom: 1px solid var(--line); }
+.event-marker { width: 8px; height: 8px; background: var(--accent); border-radius: 50%; }
+strong, small { display: block; }
+strong { font-size: .88rem; text-transform: capitalize; }
+small { color: var(--muted); margin-top: 3px; }
+code { color: var(--muted); font-size: .72rem; }
+.empty-state { color: var(--muted); border-top: 1px solid var(--line); padding: 18px 0; }
