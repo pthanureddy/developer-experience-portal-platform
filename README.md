@@ -24,7 +24,7 @@ Catalog service  ----------->  Activity service
   +-------------- PostgreSQL ----+
 ```
 
-Catalog state and an outbox record commit together. The dispatcher retries failed delivery; the activity service stores the external event id under a unique constraint so repeated delivery does not duplicate the feed. See [Architecture](docs/ARCHITECTURE.md) and [ADR 0001](docs/adr/0001-transactional-outbox.md).
+Catalog state and an outbox record commit together. The dispatcher retries failed delivery; the activity service stores the external event id under a unique constraint so repeated delivery does not duplicate the feed. See [software requirements and verification](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), and [ADR 0001](docs/adr/0001-transactional-outbox.md).
 
 ## Run with Docker Compose
 
@@ -71,7 +71,7 @@ cd ..\portal-web; npm test -- --watch=false --browsers=ChromeHeadless; npm run b
 cd ..; docker compose config --quiet
 ```
 
-The repository includes backend context/integration/unit tests and Angular service/component tests. GitHub Actions repeats both test suites, builds the Angular production bundle, validates Compose, and builds all three containers.
+The repository includes backend context/integration/unit tests and Angular service/component tests. Requirements and acceptance criteria are mapped to their implementation and verification in [software requirements and verification](docs/REQUIREMENTS.md). GitHub Actions repeats both test suites, builds the Angular production bundle, validates Compose, and builds all three containers.
 
 Current measured verification: 21 automated tests (9 catalog service, 4 activity service, 8 Angular), all passing. The Angular production bundle is 301.76 kB raw / 82.80 kB estimated transfer, and the production dependency audit reports zero vulnerabilities. One low-severity advisory remains in the development-only Vite/esbuild chain and is not part of the production dependency tree.
 
