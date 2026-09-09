@@ -1,7 +1,7 @@
 package com.pthanureddy.portal.activity;
 
-import com.pthanureddy.portal.activity.api.ActivityEventRequest;
 import com.pthanureddy.portal.activity.repository.ActivityEventRepository;
+import com.pthanureddy.portal.contracts.ActivityEventV1;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -39,7 +39,7 @@ class ActivityControllerIntegrationTest {
 
     @Test
     void createsEventAndReturnsItInFeed() throws Exception {
-        ActivityEventRequest request = request("event-1");
+        ActivityEventV1 request = request("event-1");
 
         mockMvc.perform(post("/api/v1/events")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -71,7 +71,7 @@ class ActivityControllerIntegrationTest {
 
     @Test
     void rejectsInvalidEvent() throws Exception {
-        ActivityEventRequest invalid = new ActivityEventRequest("", "", "", "", null, "");
+        ActivityEventV1 invalid = new ActivityEventV1("", "", "", "", null, "");
 
         mockMvc.perform(post("/api/v1/events")
                         .contentType(MediaType.APPLICATION_JSON)
@@ -81,8 +81,23 @@ class ActivityControllerIntegrationTest {
                 .andExpect(jsonPath("$.errors").isArray());
     }
 
-    private ActivityEventRequest request(String eventId) {
-        return new ActivityEventRequest(eventId, "APPLICATION_REGISTERED", "app-1", "platform-team",
+    @Test
+    void rejectsUnsupportedSchemaVersion() throws Exception {
+        ActivityEventV1 unsupported = new ActivityEventV1(
+                "event-2", "APPLICATION_REGISTERED", "app-1", "platform-team",
+                Instant.parse("2026-07-19T12:00:00Z"), "{\"slug\":\"analytics\"}", 2
+        );
+
+        mockMvc.perform(post("/api/v1/events")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(unsupported)))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.type", is("urn:problem:validation")))
+                .andExpect(jsonPath("$.errors").isArray());
+    }
+
+    private ActivityEventV1 request(String eventId) {
+        return new ActivityEventV1(eventId, "APPLICATION_REGISTERED", "app-1", "platform-team",
                 Instant.parse("2026-07-19T12:00:00Z"), "{\"slug\":\"analytics\"}");
     }
 }

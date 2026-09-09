@@ -47,7 +47,7 @@ public class CatalogController {
             @PathVariable UUID id,
             @Valid @RequestBody StatusUpdateRequest request,
             @RequestHeader(value = "X-Actor", required = false) String actor) {
-        return catalogService.updateStatus(id, request.status(), actor);
+        return catalogService.updateStatus(id, request.status(), request.expectedVersion(), actor);
     }
 
     @GetMapping("/navigation")

@@ -3,6 +3,7 @@ package com.pthanureddy.portal.catalog;
 import com.pthanureddy.portal.catalog.api.CreateApplicationRequest;
 import com.pthanureddy.portal.catalog.api.StatusUpdateRequest;
 import com.pthanureddy.portal.catalog.domain.ApplicationStatus;
+import com.pthanureddy.portal.catalog.domain.PortalApplication;
 import com.pthanureddy.portal.catalog.repository.OutboxEventRepository;
 import com.pthanureddy.portal.catalog.repository.PortalApplicationRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -119,10 +120,56 @@ class CatalogControllerIntegrationTest {
     }
 
     @Test
+    void updatesStatusWhenExpectedVersionMatches() throws Exception {
+        create(request("release-center", "Release Center", "developer:admin"));
+        PortalApplication application = applications.findAll().getFirst();
+
+        mockMvc.perform(patch("/api/v1/catalog/{id}/status", application.getId())
+                        .header("X-Actor", "platform-team")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new StatusUpdateRequest(ApplicationStatus.DEGRADED, application.getVersion()))))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status", is("DEGRADED")))
+                .andExpect(jsonPath("$.version", is((int) application.getVersion() + 1)));
+
+        mockMvc.perform(get("/api/v1/outbox/status"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.pending", is(2)));
+    }
+
+    @Test
+    void rejectsStatusUpdateWhenExpectedVersionIsStale() throws Exception {
+        create(request("release-center", "Release Center", "developer:admin"));
+        PortalApplication application = applications.findAll().getFirst();
+        long originalVersion = application.getVersion();
+
+        mockMvc.perform(patch("/api/v1/catalog/{id}/status", application.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new StatusUpdateRequest(ApplicationStatus.DEGRADED, originalVersion))))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(patch("/api/v1/catalog/{id}/status", application.getId())
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(
+                                new StatusUpdateRequest(ApplicationStatus.MAINTENANCE, originalVersion))))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.type", is("urn:problem:stale-application-version")))
+                .andExpect(jsonPath("$.expectedVersion", is((int) originalVersion)))
+                .andExpect(jsonPath("$.currentVersion", is((int) originalVersion + 1)));
+
+        mockMvc.perform(get("/api/v1/catalog").param("query", "Release Center"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].status", is("DEGRADED")));
+    }
+
+    @Test
     void returnsNotFoundForUnknownStatusTarget() throws Exception {
         mockMvc.perform(patch("/api/v1/catalog/{id}/status", UUID.randomUUID())
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content(objectMapper.writeValueAsString(new StatusUpdateRequest(ApplicationStatus.DEGRADED))))
+                        .content(objectMapper.writeValueAsString(
+                                new StatusUpdateRequest(ApplicationStatus.DEGRADED, 0L))))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.type", is("urn:problem:application-not-found")));
     }

@@ -1,10 +1,10 @@
 package com.pthanureddy.portal.activity.service;
 
-import com.pthanureddy.portal.activity.api.ActivityEventRequest;
 import com.pthanureddy.portal.activity.api.ActivityEventResponse;
 import com.pthanureddy.portal.activity.api.IngestResponse;
 import com.pthanureddy.portal.activity.domain.ActivityEvent;
 import com.pthanureddy.portal.activity.repository.ActivityEventRepository;
+import com.pthanureddy.portal.contracts.ActivityEventV1;
 import jakarta.transaction.Transactional;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -20,7 +20,7 @@ public class ActivityService {
     }
 
     @Transactional
-    public IngestResponse ingest(ActivityEventRequest request) {
+    public IngestResponse ingest(ActivityEventV1 request) {
         return events.findByEventId(request.eventId())
                 .map(event -> new IngestResponse("duplicate", ActivityEventResponse.from(event)))
                 .orElseGet(() -> save(request));
@@ -36,7 +36,7 @@ public class ActivityService {
         return events.count();
     }
 
-    private IngestResponse save(ActivityEventRequest request) {
+    private IngestResponse save(ActivityEventV1 request) {
         ActivityEvent event = new ActivityEvent(request.eventId(), request.eventType(), request.aggregateId(),
                 request.actor(), request.occurredAt(), request.payload());
         try {

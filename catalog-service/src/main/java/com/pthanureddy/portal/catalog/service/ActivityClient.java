@@ -1,12 +1,11 @@
 package com.pthanureddy.portal.catalog.service;
 
+import com.pthanureddy.portal.contracts.ActivityEventV1;
 import com.pthanureddy.portal.catalog.domain.OutboxEvent;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestClient;
-
-import java.time.Instant;
 
 @Component
 public class ActivityClient {
@@ -20,14 +19,10 @@ public class ActivityClient {
         client.post()
                 .uri("/api/v1/events")
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(new ActivityEventRequest(
+                .body(new ActivityEventV1(
                         event.getId().toString(), event.getEventType(), event.getAggregateId(), event.getActor(),
                         event.getCreatedAt(), event.getPayload()))
                 .retrieve()
                 .toBodilessEntity();
-    }
-
-    record ActivityEventRequest(String eventId, String eventType, String aggregateId, String actor,
-                                Instant occurredAt, String payload) {
     }
 }

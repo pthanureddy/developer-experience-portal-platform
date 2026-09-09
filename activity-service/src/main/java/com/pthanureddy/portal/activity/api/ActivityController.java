@@ -1,6 +1,7 @@
 package com.pthanureddy.portal.activity.api;
 
 import com.pthanureddy.portal.activity.service.ActivityService;
+import com.pthanureddy.portal.contracts.ActivityEventV1;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,7 +24,7 @@ public class ActivityController {
     }
 
     @PostMapping
-    public ResponseEntity<IngestResponse> ingest(@Valid @RequestBody ActivityEventRequest request) {
+    public ResponseEntity<IngestResponse> ingest(@Valid @RequestBody ActivityEventV1 request) {
         IngestResponse response = activityService.ingest(request);
         HttpStatus status = response.result().equals("created") ? HttpStatus.CREATED : HttpStatus.OK;
         return ResponseEntity.status(status).body(response);

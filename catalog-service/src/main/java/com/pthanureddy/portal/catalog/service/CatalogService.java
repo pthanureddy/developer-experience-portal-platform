@@ -84,12 +84,16 @@ public class CatalogService {
     }
 
     @Transactional
-    public ApplicationResponse updateStatus(UUID id, ApplicationStatus status, String actor) {
+    public ApplicationResponse updateStatus(UUID id, ApplicationStatus status, long expectedVersion, String actor) {
         PortalApplication application = applications.findById(id)
                 .orElseThrow(() -> new ApplicationNotFoundException(id));
+        if (application.getVersion() != expectedVersion) {
+            throw new StaleApplicationVersionException(id, expectedVersion, application.getVersion());
+        }
         application.changeStatus(status);
-        recordEvent("APPLICATION_STATUS_CHANGED", application, actor);
-        return ApplicationResponse.from(application);
+        PortalApplication updated = applications.saveAndFlush(application);
+        recordEvent("APPLICATION_STATUS_CHANGED", updated, actor);
+        return ApplicationResponse.from(updated);
     }
 
     public OutboxStatusResponse outboxStatus() {
@@ -134,6 +138,25 @@ public class CatalogService {
     public static class ApplicationNotFoundException extends RuntimeException {
         public ApplicationNotFoundException(UUID id) {
             super("Application not found: " + id);
+        }
+    }
+
+    public static class StaleApplicationVersionException extends RuntimeException {
+        private final long expectedVersion;
+        private final long currentVersion;
+
+        public StaleApplicationVersionException(UUID id, long expectedVersion, long currentVersion) {
+            super("Application version is stale: " + id);
+            this.expectedVersion = expectedVersion;
+            this.currentVersion = currentVersion;
+        }
+
+        public long getExpectedVersion() {
+            return expectedVersion;
+        }
+
+        public long getCurrentVersion() {
+            return currentVersion;
         }
     }
 }

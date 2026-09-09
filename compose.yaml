@@ -14,7 +14,9 @@ services:
       - portal-db:/var/lib/postgresql/data
 
   activity-service:
-    build: ./activity-service
+    build:
+      context: .
+      dockerfile: activity-service/Dockerfile
     environment:
       PORT: 8081
       DB_URL: jdbc:postgresql://postgres:5432/portal
@@ -30,7 +32,9 @@ services:
       retries: 10
 
   catalog-service:
-    build: ./catalog-service
+    build:
+      context: .
+      dockerfile: catalog-service/Dockerfile
     environment:
       PORT: 8080
       DB_URL: jdbc:postgresql://postgres:5432/portal
