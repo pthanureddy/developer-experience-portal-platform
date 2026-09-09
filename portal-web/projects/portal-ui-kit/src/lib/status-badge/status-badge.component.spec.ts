@@ -9,9 +9,11 @@ describe('StatusBadgeComponent', () => {
     fixture = TestBed.createComponent(StatusBadgeComponent);
   });
 
-  it('renders a human-readable status', () => {
+  it('renders an accessible human-readable status', () => {
     fixture.componentRef.setInput('status', 'MAINTENANCE');
     fixture.detectChanges();
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('maintenance');
+    const badge = fixture.nativeElement.querySelector('.status') as HTMLElement;
+    expect(badge.textContent).toContain('maintenance');
+    expect(badge.getAttribute('aria-label')).toBe('Application status: maintenance');
   });
 });

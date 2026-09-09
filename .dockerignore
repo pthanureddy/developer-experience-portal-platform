@@ -1,0 +1,6 @@
+.git
+.github
+.cache
+**/target
+portal-web/node_modules
+portal-web/dist

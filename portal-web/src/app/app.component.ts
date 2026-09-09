@@ -1,7 +1,7 @@
 import { Component, OnInit, computed, inject, signal } from '@angular/core';
+import { CatalogGridComponent } from 'portal-ui-kit';
 import { forkJoin } from 'rxjs';
 import { ActivityFeedComponent } from './components/activity-feed/activity-feed.component';
-import { CatalogGridComponent } from './components/catalog-grid/catalog-grid.component';
 import { ScopeSelectorComponent } from './components/scope-selector/scope-selector.component';
 import { PortalApiService } from './services/portal-api.service';
 

@@ -1,9 +1,9 @@
 import { Component, input } from '@angular/core';
-import { PortalApplication } from '../../models/portal.models';
+import { PortalApplication } from '../models/portal-application';
 import { StatusBadgeComponent } from '../status-badge/status-badge.component';
 
 @Component({
-  selector: 'app-catalog-grid',
+  selector: 'px-catalog-grid',
   standalone: true,
   imports: [StatusBadgeComponent],
   templateUrl: './catalog-grid.component.html',

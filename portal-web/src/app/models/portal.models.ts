@@ -1,16 +1,6 @@
-export type ApplicationStatus = 'AVAILABLE' | 'DEGRADED' | 'MAINTENANCE';
+import type { PortalApplication } from 'portal-ui-kit';
 
-export interface PortalApplication {
-  id: string;
-  slug: string;
-  displayName: string;
-  description: string;
-  launchUrl: string;
-  category: string;
-  requiredScope: string;
-  status: ApplicationStatus;
-  version: number;
-}
+export type { ApplicationStatus, PortalApplication } from 'portal-ui-kit';
 
 export interface NavigationGroup {
   category: string;
