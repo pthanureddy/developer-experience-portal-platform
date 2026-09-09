@@ -4,10 +4,11 @@ A Java and Angular reference platform for composing an enterprise application ca
 
 ## What it implements
 
-- Java 17 / Spring Boot catalog service with application registration, search, status management, and scope-filtered navigation.
-- Java 17 / Spring Boot activity service with idempotent event ingestion and a recent-activity API.
+- Java 21 / Spring Boot catalog service with application registration, search, version-safe status management, and scope-filtered navigation.
+- Java 21 / Spring Boot activity service with idempotent event ingestion and a recent-activity API.
+- Shared `platform-contracts` Java module with an explicitly versioned activity-event schema and compatibility tests.
 - Transactional outbox records written with catalog changes, scheduled HTTP delivery, capped exponential retry, and delivery counters.
-- Angular 22 standalone components for the portal shell, application cards, status badges, scope selection, and activity feed.
+- Angular 22 portal plus a buildable `portal-ui-kit` library for the catalog grid, application cards, and status badges.
 - PostgreSQL runtime configuration, H2 test profiles, Docker/Compose, Kubernetes manifests, health probes, non-root containers, and GitHub Actions CI.
 
 ## Architecture
@@ -24,7 +25,7 @@ Catalog service  ----------->  Activity service
   +-------------- PostgreSQL ----+
 ```
 
-Catalog state and an outbox record commit together. The dispatcher retries failed delivery; the activity service stores the external event id under a unique constraint so repeated delivery does not duplicate the feed. See [software requirements and verification](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), and [ADR 0001](docs/adr/0001-transactional-outbox.md).
+Catalog state and an outbox record commit together. The dispatcher retries failed delivery; the activity service stores the external event id under a unique constraint so repeated delivery does not duplicate the feed. See [software requirements and verification](docs/REQUIREMENTS.md), [architecture](docs/ARCHITECTURE.md), [ADR 0001](docs/adr/0001-transactional-outbox.md), and [ADR 0002](docs/adr/0002-shared-contracts-and-ui-library.md).
 
 ## Run with Docker Compose
 
@@ -40,16 +41,19 @@ To create an activity event, use the registration request in [API examples](docs
 
 ## Run services without Docker
 
-Java 17 and Node 24.15+ are required. H2 is used when no database variables are provided.
+Java 21 and Node 24.15+ are recommended (Node 22.22.3+ is also supported). H2 is used when no database variables are provided. Build the reactor once so both services can resolve the shared contract module, then start each service in a separate terminal.
 
 ```powershell
-cd activity-service
-.\mvnw.cmd spring-boot:run
+.\catalog-service\mvnw.cmd --batch-mode -f .\pom.xml install -DskipTests
 
-cd ..\catalog-service
-.\mvnw.cmd spring-boot:run
+# terminal A
+.\catalog-service\mvnw.cmd -f .\catalog-service\pom.xml spring-boot:run
 
-cd ..\portal-web
+# terminal B
+.\catalog-service\mvnw.cmd -f .\activity-service\pom.xml spring-boot:run
+
+# terminal C
+cd .\portal-web
 npm ci
 npm start
 ```
@@ -65,15 +69,14 @@ The Angular development server runs on `http://localhost:4200`. Configure a loca
 Or run checks independently:
 
 ```powershell
-cd catalog-service; .\mvnw.cmd --batch-mode verify
-cd ..\activity-service; .\mvnw.cmd --batch-mode verify
-cd ..\portal-web; npm test -- --watch=false --browsers=ChromeHeadless; npm run build
+.\catalog-service\mvnw.cmd --batch-mode -f .\pom.xml clean verify
+cd .\portal-web; npm ci; npm audit --audit-level=low; npm test; npm run build
 cd ..; docker compose config --quiet
 ```
 
 The repository includes backend context/integration/unit tests and Angular service/component tests. Requirements and acceptance criteria are mapped to their implementation and verification in [software requirements and verification](docs/REQUIREMENTS.md). GitHub Actions repeats both test suites, builds the Angular production bundle, validates Compose, and builds all three containers.
 
-Current measured verification: 21 automated tests (9 catalog service, 4 activity service, 8 Angular), all passing. The Angular production bundle is 301.76 kB raw / 82.80 kB estimated transfer, and the production dependency audit reports zero vulnerabilities. One low-severity advisory remains in the development-only Vite/esbuild chain and is not part of the production dependency tree.
+Current measured verification: 26 automated tests (2 shared-contract, 11 catalog-service, 5 activity-service, and 8 Angular), all passing. The Angular production bundle is 305.11 kB raw / 83.89 kB estimated transfer, and `npm audit --audit-level=low` reports zero vulnerabilities across production and development dependencies.
 
 ## API surface
 
@@ -93,6 +96,7 @@ Current measured verification: 21 automated tests (9 catalog service, 4 activity
 - Local Compose shares one PostgreSQL instance, while each service owns its tables. Production isolation can use separate databases.
 - The dispatcher is safe for this single-instance catalog setup. Multiple replicas need locked claiming, leader election, or a broker/CDC relay; consumer idempotency already handles repeated delivery.
 - Kubernetes manifests require real image names, a managed database, sealed/external secrets, TLS, and an ingress controller before deployment.
+- `portal-ui-kit` is a buildable in-repository library consumed by this portal; it is not published to npm and no external-team adoption is claimed. Hosts provide the documented `--line`, `--muted`, and `--ink` theme variables, with library fallbacks.
 - No production scale, cloud deployment, availability, or business-impact claim is made.
 
 ## AI-assisted engineering

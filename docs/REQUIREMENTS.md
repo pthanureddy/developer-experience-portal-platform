@@ -10,7 +10,7 @@ The requirements below define the implemented repository boundary. Authenticatio
 
 | ID | Requirement | Acceptance criteria | Implementation | Verification |
 | --- | --- | --- | --- | --- |
-| FR-001 | Search and filter the application catalog | A user can list applications and narrow results by query or status without modifying catalog data. | Catalog query endpoints and Angular catalog grid | `CatalogControllerIntegrationTest` and `CatalogGridComponent` tests |
+| FR-001 | Search and filter the application catalog | A user can list applications and narrow results by query or status without modifying catalog data. | Catalog query endpoints and the `portal-ui-kit` catalog grid | `CatalogControllerIntegrationTest` and `CatalogGridComponent` tests |
 | FR-002 | Register a catalog application | A valid request creates one application; malformed URLs, slugs, missing fields, and oversized values return validation details. | Catalog controller, bean validation, service and exception handler | `CatalogControllerIntegrationTest` |
 | FR-003 | Change application status safely | A status update requires the expected version and rejects a stale update instead of overwriting newer state. | Status endpoint, optimistic version field and service rules | `CatalogControllerIntegrationTest` |
 | FR-004 | Compose navigation from granted scopes | Navigation includes only applications whose required scope is present in the request. | Navigation endpoint and scope selector | Backend integration tests and `ScopeSelectorComponent` tests |
@@ -24,9 +24,9 @@ The requirements below define the implemented repository boundary. Authenticatio
 
 | ID | Requirement | Acceptance criteria | Verification |
 | --- | --- | --- | --- |
-| QR-001 | Strictly typed frontend | Angular production code compiles with TypeScript strict mode and uses typed API/domain models. | `tsconfig.json`, Angular test compilation and production build |
-| QR-002 | Documented service contracts | Public endpoints, example requests, component responsibilities, failure behavior and trade-offs are reviewable in the repository. | README, architecture document, ADR and API examples |
-| QR-003 | Automated regression coverage | Catalog, activity and Angular behavior run in repeatable automated checks. | 21-test inventory and GitHub Actions CI |
+| QR-001 | Strictly typed frontend | Angular production code and the reusable UI library compile with TypeScript strict mode and use typed API/domain models. | `tsconfig.json`, library/application test compilation and production builds |
+| QR-002 | Documented service contracts | Public endpoints, the versioned Java event contract, UI-library boundary, failure behavior and trade-offs are reviewable in the repository. | README, architecture documents, ADRs and API examples |
+| QR-003 | Automated regression coverage | Shared contracts, catalog, activity and Angular behavior run in repeatable automated checks. | 26-test inventory and GitHub Actions CI |
 | QR-004 | Deployable artifacts | Each service and the portal build as a container; Compose configuration is syntactically valid. | CI container-build job and `docker compose config --quiet` |
 | QR-005 | Observable readiness | Backend services expose health/readiness endpoints used by local container health checks. | Spring Boot Actuator configuration and Compose health checks |
 | QR-006 | Reviewable AI assistance | AI-assisted changes are accepted only after responsibility mapping, code review, compilation, tests and CI. | `AI_ASSISTED_DEVELOPMENT.md` and CI workflow |
