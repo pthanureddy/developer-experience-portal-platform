@@ -36,7 +36,10 @@ jobs:
           cache-dependency-path: portal-web/package-lock.json
       - run: npm ci
       - run: npm audit --audit-level=low
-      - run: npm test
+      - name: Test Stencil components
+        run: npm run test:elements
+      - name: Test Angular libraries and application
+        run: npm run test:angular
       - run: npm run build
 
   container-builds:

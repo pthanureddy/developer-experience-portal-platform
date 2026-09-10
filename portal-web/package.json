@@ -1,14 +1,20 @@
 {
   "name": "portal-web",
   "version": "0.0.0",
+  "workspaces": [
+    "projects/portal-elements"
+  ],
   "scripts": {
     "ng": "ng",
-    "start": "npm run build:ui && ng serve portal-web",
-    "build": "npm run build:ui && npm run build:web",
+    "start": "npm run build:elements && npm run build:ui && ng serve portal-web",
+    "build": "npm run build:elements && npm run build:ui && npm run build:web",
+    "build:elements": "npm run build --workspace=@portal/elements",
     "build:ui": "ng build portal-ui-kit",
     "build:web": "ng build portal-web",
-    "watch": "npm run build:ui && ng build portal-web --watch --configuration development",
-    "test": "npm run test:ui && npm run build:ui && npm run test:web",
+    "watch": "npm run build:elements && npm run build:ui && ng build portal-web --watch --configuration development",
+    "test": "npm run test:elements && npm run test:angular",
+    "test:elements": "npm run test --workspace=@portal/elements",
+    "test:angular": "npm run build:elements && npm run test:ui && npm run build:ui && npm run test:web",
     "test:ui": "ng test portal-ui-kit --watch=false --browsers=ChromeHeadless",
     "test:web": "ng test portal-web --watch=false --browsers=ChromeHeadless"
   },
@@ -23,6 +29,7 @@
     "@angular/forms": "22.1.5",
     "@angular/platform-browser": "22.1.5",
     "@angular/router": "22.1.5",
+    "@portal/elements": "0.1.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0",
     "zone.js": "~0.16.3"

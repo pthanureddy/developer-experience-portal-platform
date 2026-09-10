@@ -7,11 +7,24 @@ The project treats the portal as a platform boundary rather than a page-level ap
 | Component | Responsibility | Does not own |
 |---|---|---|
 | Angular portal shell | Page composition, search, scope simulation, API orchestration and activity-feed rendering | Entitlement decisions or event delivery |
-| `portal-ui-kit` | Typed catalog-grid and status-badge components with a stable public entry point | Page orchestration or an externally published package |
+| `portal-ui-kit` | Typed catalog grid, application cards, and the generated standalone Angular proxy for Stencil elements | Page orchestration or web-component implementation |
+| `@portal/elements` | Framework-neutral Stencil components; currently the accessible Shadow DOM `px-status-badge` | Angular page composition or an externally published package |
 | Catalog service | Application registration, catalog filtering, entitlement-aware navigation, status changes, outbox writes | Activity-feed persistence |
 | Activity service | Idempotent event ingestion and ordered activity feed | Catalog state or access rules |
 | `platform-contracts` | Versioned activity-event payload shared by both Java services | Transport, persistence or business workflows |
 | PostgreSQL | Local durable storage; each service owns its tables | Cross-service joins |
+
+## Frontend component boundary
+
+```text
+Angular portal shell
+  -> portal-ui-kit catalog grid
+     -> generated standalone Angular proxy
+        -> <px-status-badge> custom element
+           -> accessible Shadow DOM markup and styles
+```
+
+Stencil's custom-elements output is the implementation consumed at runtime. Its Angular output target generates the proxy into `portal-ui-kit`, preserving Angular input binding and strict template checking without requiring `CUSTOM_ELEMENTS_SCHEMA`. The status text remains visible and includes a screen-reader-only context prefix, so color is not the only status signal. Frontend commands build Stencil before the Angular library and application; generated proxy code is not edited by hand.
 
 ## Request and event flow
 

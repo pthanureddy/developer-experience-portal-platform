@@ -1,0 +1,46 @@
+{
+  "name": "@portal/elements",
+  "version": "0.1.0",
+  "description": "Framework-neutral web components for the Developer Experience Portal",
+  "private": true,
+  "main": "dist/index.cjs.js",
+  "module": "dist/index.js",
+  "types": "dist/types/components.d.ts",
+  "collection": "dist/collection/collection-manifest.json",
+  "files": [
+    "dist/",
+    "loader/"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/types/components.d.ts",
+      "import": "./dist/index.js",
+      "require": "./dist/index.cjs.js"
+    },
+    "./loader": {
+      "types": "./loader/index.d.ts",
+      "import": "./loader/index.js",
+      "require": "./loader/index.cjs.js"
+    },
+    "./components": {
+      "types": "./dist/components/index.d.ts",
+      "import": "./dist/components/index.js"
+    },
+    "./components/*.js": {
+      "types": "./dist/components/*.d.ts",
+      "import": "./dist/components/*.js"
+    }
+  },
+  "scripts": {
+    "build": "stencil build --docs-readme",
+    "test": "stencil-test --project spec --prod"
+  },
+  "dependencies": {
+    "@stencil/core": "4.44.2"
+  },
+  "devDependencies": {
+    "@stencil/angular-output-target": "1.4.1",
+    "@stencil/vitest": "1.15.1",
+    "vitest": "4.1.11"
+  }
+}

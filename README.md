@@ -8,7 +8,8 @@ A Java and Angular reference platform for composing an enterprise application ca
 - Java 21 / Spring Boot activity service with idempotent event ingestion and a recent-activity API.
 - Shared `platform-contracts` Java module with an explicitly versioned activity-event schema and compatibility tests.
 - Transactional outbox records written with catalog changes, scheduled HTTP delivery, capped exponential retry, and delivery counters.
-- Angular 22 portal plus a buildable `portal-ui-kit` library for the catalog grid, application cards, and status badges.
+- Angular 22 portal plus a buildable `portal-ui-kit` library for the catalog grid and application cards.
+- Repository-local Stencil 4 component library with a Shadow DOM status badge, current Vitest-based component tests, and a generated standalone Angular wrapper consumed by `portal-ui-kit`.
 - PostgreSQL runtime configuration, H2 test profiles, Docker/Compose, Kubernetes manifests, health probes, non-root containers, and GitHub Actions CI.
 
 ## Architecture
@@ -70,13 +71,13 @@ Or run checks independently:
 
 ```powershell
 .\catalog-service\mvnw.cmd --batch-mode -f .\pom.xml clean verify
-cd .\portal-web; npm ci; npm audit --audit-level=low; npm test; npm run build
+cd .\portal-web; npm ci; npm audit --audit-level=low; npm run test:elements; npm run test:angular; npm run build
 cd ..; docker compose config --quiet
 ```
 
-The repository includes backend context/integration/unit tests and Angular service/component tests. Requirements and acceptance criteria are mapped to their implementation and verification in [software requirements and verification](docs/REQUIREMENTS.md). GitHub Actions repeats both test suites, builds the Angular production bundle, validates Compose, and builds all three containers.
+The repository includes backend context/integration/unit tests, Stencil component tests, and Angular service/component tests. Requirements and acceptance criteria are mapped to their implementation and verification in [software requirements and verification](docs/REQUIREMENTS.md). GitHub Actions runs the Stencil and Angular suites separately, builds both frontend libraries and the Angular production bundle, validates Compose, and builds all three containers.
 
-Current measured verification: 26 automated tests (2 shared-contract, 11 catalog-service, 5 activity-service, and 8 Angular), all passing. The Angular production bundle is 305.11 kB raw / 83.89 kB estimated transfer, and `npm audit --audit-level=low` reports zero vulnerabilities across production and development dependencies.
+Current measured verification: 29 automated tests (2 shared-contract, 11 catalog-service, 5 activity-service, 3 Stencil, and 8 Angular), all passing. The Angular production bundle is 316.31 kB raw / 88.18 kB estimated transfer, and `npm audit --audit-level=low` reports zero vulnerabilities across production and development dependencies.
 
 ## API surface
 
@@ -96,7 +97,7 @@ Current measured verification: 26 automated tests (2 shared-contract, 11 catalog
 - Local Compose shares one PostgreSQL instance, while each service owns its tables. Production isolation can use separate databases.
 - The dispatcher is safe for this single-instance catalog setup. Multiple replicas need locked claiming, leader election, or a broker/CDC relay; consumer idempotency already handles repeated delivery.
 - Kubernetes manifests require real image names, a managed database, sealed/external secrets, TLS, and an ingress controller before deployment.
-- `portal-ui-kit` is a buildable in-repository library consumed by this portal; it is not published to npm and no external-team adoption is claimed. Hosts provide the documented `--line`, `--muted`, and `--ink` theme variables, with library fallbacks.
+- `portal-ui-kit` and `@portal/elements` are buildable in-repository libraries consumed by this portal; neither is published to npm and no external-team adoption is claimed. Angular-library theming uses `--line`, `--muted`, and `--ink`; the Stencil badge exposes `--px-status-available`, `--px-status-degraded`, `--px-status-maintenance`, and `--px-status-unknown`, all with fallbacks.
 - No production scale, cloud deployment, availability, or business-impact claim is made.
 
 ## AI-assisted engineering

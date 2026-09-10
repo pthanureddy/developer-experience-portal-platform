@@ -1,10 +1,10 @@
 # PortalWeb
 
-This project was generated with [Angular CLI](https://github.com/angular/angular-cli) version 18.2.21.
+This Angular 22 workspace contains the portal application, the buildable `portal-ui-kit` Angular library, and the `@portal/elements` Stencil component workspace. Stencil generates a standalone Angular proxy into `portal-ui-kit`; use the root scripts so that generation happens before Angular compilation.
 
 ## Development server
 
-Run `ng serve` for a dev server. Navigate to `http://localhost:4200/`. The application will automatically reload if you change any of the source files.
+Run `npm start` for a development server at `http://localhost:4200/`. This builds both component libraries before starting Angular's development server.
 
 ## Code scaffolding
 
@@ -12,11 +12,11 @@ Run `ng generate component component-name` to generate a new component. You can 
 
 ## Build
 
-Run `ng build` to build the project. The build artifacts will be stored in the `dist/` directory.
+Run `npm run build` to build Stencil, `portal-ui-kit`, and the Angular application in dependency order. Build artifacts are written under `dist/`.
 
 ## Running unit tests
 
-Run `ng test` to execute the unit tests via [Karma](https://karma-runner.github.io).
+Run `npm test` to execute Stencil component tests with Vitest and Angular tests with Karma/ChromeHeadless. `npm run test:elements` and `npm run test:angular` run the suites independently.
 
 ## Running end-to-end tests
 

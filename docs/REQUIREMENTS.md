@@ -10,7 +10,7 @@ The requirements below define the implemented repository boundary. Authenticatio
 
 | ID | Requirement | Acceptance criteria | Implementation | Verification |
 | --- | --- | --- | --- | --- |
-| FR-001 | Search and filter the application catalog | A user can list applications and narrow results by query or status without modifying catalog data. | Catalog query endpoints and the `portal-ui-kit` catalog grid | `CatalogControllerIntegrationTest` and `CatalogGridComponent` tests |
+| FR-001 | Search and filter the application catalog | A user can list applications and narrow results by query or status without modifying catalog data. | Catalog query endpoints, the `portal-ui-kit` catalog grid, and the Stencil status badge | `CatalogControllerIntegrationTest`, `CatalogGridComponent`, and `px-status-badge` tests |
 | FR-002 | Register a catalog application | A valid request creates one application; malformed URLs, slugs, missing fields, and oversized values return validation details. | Catalog controller, bean validation, service and exception handler | `CatalogControllerIntegrationTest` |
 | FR-003 | Change application status safely | A status update requires the expected version and rejects a stale update instead of overwriting newer state. | Status endpoint, optimistic version field and service rules | `CatalogControllerIntegrationTest` |
 | FR-004 | Compose navigation from granted scopes | Navigation includes only applications whose required scope is present in the request. | Navigation endpoint and scope selector | Backend integration tests and `ScopeSelectorComponent` tests |
@@ -24,12 +24,13 @@ The requirements below define the implemented repository boundary. Authenticatio
 
 | ID | Requirement | Acceptance criteria | Verification |
 | --- | --- | --- | --- |
-| QR-001 | Strictly typed frontend | Angular production code and the reusable UI library compile with TypeScript strict mode and use typed API/domain models. | `tsconfig.json`, library/application test compilation and production builds |
-| QR-002 | Documented service contracts | Public endpoints, the versioned Java event contract, UI-library boundary, failure behavior and trade-offs are reviewable in the repository. | README, architecture documents, ADRs and API examples |
-| QR-003 | Automated regression coverage | Shared contracts, catalog, activity and Angular behavior run in repeatable automated checks. | 26-test inventory and GitHub Actions CI |
+| QR-001 | Strictly typed frontend | Angular production code and both reusable UI libraries compile from typed API, domain, component-property, and generated-wrapper contracts. | TypeScript configurations, library/application test compilation and production builds |
+| QR-002 | Documented service contracts | Public endpoints, the versioned Java event contract, Angular/Stencil library boundaries, failure behavior and trade-offs are reviewable in the repository. | README, architecture documents, ADRs and API examples |
+| QR-003 | Automated regression coverage | Shared contracts, catalog, activity, Stencil, and Angular behavior run in repeatable automated checks. | 29-test inventory and GitHub Actions CI |
 | QR-004 | Deployable artifacts | Each service and the portal build as a container; Compose configuration is syntactically valid. | CI container-build job and `docker compose config --quiet` |
 | QR-005 | Observable readiness | Backend services expose health/readiness endpoints used by local container health checks. | Spring Boot Actuator configuration and Compose health checks |
 | QR-006 | Reviewable AI assistance | AI-assisted changes are accepted only after responsibility mapping, code review, compilation, tests and CI. | `AI_ASSISTED_DEVELOPMENT.md` and CI workflow |
+| QR-007 | Accessible reusable status UI | Operational state is exposed as text, not color alone; the component isolates styles with Shadow DOM and integrates through generated Angular bindings. | `px-status-badge` component tests and the Angular catalog-grid integration test |
 
 ## Change process
 
@@ -37,7 +38,7 @@ The requirements below define the implemented repository boundary. Authenticatio
 2. Update acceptance criteria before implementation when behavior changes.
 3. Implement within the owning component or service boundary.
 4. Add or update automated checks linked to the requirement.
-5. Run backend tests, Angular tests, the production build and Compose validation.
+5. Run backend tests, Stencil tests, Angular tests, the production build and Compose validation.
 6. Update architecture or an ADR when the change alters data ownership, delivery guarantees or deployment assumptions.
 
 ## Traceability limits

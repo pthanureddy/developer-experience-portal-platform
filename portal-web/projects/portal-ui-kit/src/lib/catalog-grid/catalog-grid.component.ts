@@ -1,11 +1,11 @@
 import { Component, input } from '@angular/core';
 import { PortalApplication } from '../models/portal-application';
-import { StatusBadgeComponent } from '../status-badge/status-badge.component';
+import { PxStatusBadge } from '../stencil-generated/components';
 
 @Component({
   selector: 'px-catalog-grid',
   standalone: true,
-  imports: [StatusBadgeComponent],
+  imports: [PxStatusBadge],
   templateUrl: './catalog-grid.component.html',
   styleUrl: './catalog-grid.component.scss'
 })

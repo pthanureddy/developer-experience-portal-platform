@@ -62,14 +62,16 @@ try {
     Assert-NativeSuccess -Step 'Frontend dependency install' -ExitCode $LASTEXITCODE
     Invoke-PortalNpm audit --audit-level=low
     Assert-NativeSuccess -Step 'Frontend dependency audit' -ExitCode $LASTEXITCODE
-    Invoke-PortalNpm test
+    Invoke-PortalNpm run test:elements
+    Assert-NativeSuccess -Step 'Stencil component tests' -ExitCode $LASTEXITCODE
+    Invoke-PortalNpm run test:angular
     Assert-NativeSuccess -Step 'Angular library and application tests' -ExitCode $LASTEXITCODE
     Invoke-PortalNpm run build
-    Assert-NativeSuccess -Step 'Angular library and application production builds' -ExitCode $LASTEXITCODE
+    Assert-NativeSuccess -Step 'Stencil, Angular library, and application production builds' -ExitCode $LASTEXITCODE
 } finally {
     Pop-Location
 }
 
 docker compose -f (Join-Path $repositoryRoot 'compose.yaml') config --quiet
 Assert-NativeSuccess -Step 'Docker Compose validation' -ExitCode $LASTEXITCODE
-Write-Host "Java, Angular, dependency-audit, production-build, and Compose checks passed with $nodeVersion."
+Write-Host "Java, Stencil, Angular, dependency-audit, production-build, and Compose checks passed with $nodeVersion."

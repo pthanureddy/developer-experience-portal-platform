@@ -1,0 +1,58 @@
+:host {
+  --px-status-available: #2d7657;
+  --px-status-degraded: #93501f;
+  --px-status-maintenance: #8a3f3b;
+  --px-status-unknown: #59636f;
+  display: inline-flex;
+  font: inherit;
+  vertical-align: middle;
+}
+
+.badge {
+  align-items: center;
+  color: var(--px-status-unknown);
+  display: inline-flex;
+  font-size: 0.7rem;
+  font-weight: 800;
+  gap: 0.375rem;
+  letter-spacing: 0.05em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.badge--available {
+  color: var(--px-status-available);
+}
+
+.badge--degraded {
+  color: var(--px-status-degraded);
+}
+
+.badge--maintenance {
+  color: var(--px-status-maintenance);
+}
+
+.badge__indicator {
+  background: currentColor;
+  border-radius: 50%;
+  flex: 0 0 0.4375rem;
+  height: 0.4375rem;
+  width: 0.4375rem;
+}
+
+.visually-hidden {
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+@media (forced-colors: active) {
+  .badge__indicator {
+    border: 1px solid currentColor;
+  }
+}

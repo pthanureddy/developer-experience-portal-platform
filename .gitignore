@@ -4,6 +4,7 @@
 **/target/
 **/node_modules/
 **/dist/
+portal-web/projects/portal-elements/loader/
 *.log
 .env
 coverage/

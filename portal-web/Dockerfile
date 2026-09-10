@@ -1,6 +1,7 @@
 FROM node:24-alpine AS build
 WORKDIR /workspace
 COPY package*.json ./
+COPY projects/portal-elements/package.json ./projects/portal-elements/package.json
 RUN npm ci
 COPY . .
 RUN npm run build
