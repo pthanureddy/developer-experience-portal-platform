@@ -8,7 +8,7 @@ A Java and Angular reference platform for composing an enterprise application ca
 - Java 21 / Spring Boot activity service with idempotent event ingestion and a recent-activity API.
 - Shared `platform-contracts` Java module with an explicitly versioned activity-event schema and compatibility tests.
 - Transactional outbox records written with catalog changes, scheduled HTTP delivery, capped exponential retry, and delivery counters.
-- Angular 22 portal plus a buildable `portal-ui-kit` library for the catalog grid and application cards.
+- Angular 22.3 portal plus a buildable `portal-ui-kit` library for the catalog grid and application cards.
 - Repository-local Stencil 4 component library with a Shadow DOM status badge, current Vitest-based component tests, and a generated standalone Angular wrapper consumed by `portal-ui-kit`.
 - PostgreSQL runtime configuration, H2 test profiles, Docker/Compose, Kubernetes manifests, health probes, non-root containers, and GitHub Actions CI.
 
@@ -77,7 +77,7 @@ cd ..; docker compose config --quiet
 
 The repository includes backend context/integration/unit tests, Stencil component tests, and Angular service/component tests. Requirements and acceptance criteria are mapped to their implementation and verification in [software requirements and verification](docs/REQUIREMENTS.md). GitHub Actions runs the Stencil and Angular suites separately, builds both frontend libraries and the Angular production bundle, validates Compose, and builds all three containers.
 
-Current measured verification: 29 automated tests (2 shared-contract, 11 catalog-service, 5 activity-service, 3 Stencil, and 8 Angular), all passing. The Angular production bundle is 316.31 kB raw / 88.18 kB estimated transfer, and `npm audit --audit-level=low` reports zero vulnerabilities across production and development dependencies.
+Current measured verification: 29 automated tests (2 shared-contract, 11 catalog-service, 5 activity-service, 3 Stencil, and 8 Angular), all passing. The Angular production bundle is 317.36 kB raw / 88.31 kB estimated transfer, and `npm audit --audit-level=low` reports zero vulnerabilities across production and development dependencies. The [22 November 2026 dependency verification](docs/dependency-verification-20261122.md) records the compatible Angular and test-tool updates and the runtime used for these checks.
 
 ## API surface
 

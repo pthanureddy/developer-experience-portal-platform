@@ -41,6 +41,6 @@
   "devDependencies": {
     "@stencil/angular-output-target": "1.4.1",
     "@stencil/vitest": "1.15.1",
-    "vitest": "4.1.11"
+    "vitest": "4.1.12"
   }
 }
