@@ -81,6 +81,8 @@ Current measured verification: 29 automated tests (2 shared-contract, 11 catalog
 
 ## API surface
 
+The [OpenAPI 3.1 specification](contracts/openapi/portal-v1.json) describes the four read routes used by the Angular client, including the activity feed's public Nginx path. The CI suite compares proposed changes against the released browser contract and validates live Spring responses through the gateway. The [frontend API guide](docs/browser-api.md) describes versioning, compatibility checks and how to reproduce a failed request.
+
 | Method | Endpoint | Purpose |
 |---|---|---|
 | GET | `/api/v1/catalog` | List and search catalog entries; optional status filter |
