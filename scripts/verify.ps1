@@ -64,6 +64,8 @@ try {
     Assert-NativeSuccess -Step 'Frontend dependency audit' -ExitCode $LASTEXITCODE
     Invoke-PortalNpm run test:elements
     Assert-NativeSuccess -Step 'Stencil component tests' -ExitCode $LASTEXITCODE
+    Invoke-PortalNpm exec -- playwright install chromium
+    Assert-NativeSuccess -Step 'Angular test browser install' -ExitCode $LASTEXITCODE
     Invoke-PortalNpm run test:angular
     Assert-NativeSuccess -Step 'Angular library and application tests' -ExitCode $LASTEXITCODE
     Invoke-PortalNpm run build

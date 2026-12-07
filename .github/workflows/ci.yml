@@ -38,6 +38,8 @@ jobs:
       - run: npm audit --audit-level=low
       - name: Test Stencil components
         run: npm run test:elements
+      - name: Install Chromium for the Angular integration tests
+        run: npx playwright install --with-deps chromium
       - name: Test Angular libraries and application
         run: npm run test:angular
       - run: npm run build

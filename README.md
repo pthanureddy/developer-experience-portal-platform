@@ -71,13 +71,19 @@ Or run checks independently:
 
 ```powershell
 .\catalog-service\mvnw.cmd --batch-mode -f .\pom.xml clean verify
-cd .\portal-web; npm ci; npm audit --audit-level=low; npm run test:elements; npm run test:angular; npm run build
+cd .\portal-web
+npm ci
+npm audit --audit-level=low
+npx playwright install chromium
+npm run test:elements
+npm run test:angular
+npm run build
 cd ..; docker compose config --quiet
 ```
 
 The repository includes backend context/integration/unit tests, Stencil component tests, and Angular service/component tests. Requirements and acceptance criteria are mapped to their implementation and verification in [software requirements and verification](docs/REQUIREMENTS.md). GitHub Actions runs the Stencil and Angular suites separately, builds both frontend libraries and the Angular production bundle, validates Compose, and builds all three containers.
 
-Current measured verification: 29 automated tests (2 shared-contract, 11 catalog-service, 5 activity-service, 3 Stencil, and 8 Angular), all passing. The Angular production bundle is 317.36 kB raw / 88.31 kB estimated transfer, and `npm audit --audit-level=low` reports zero vulnerabilities across production and development dependencies. The [22 November 2026 dependency verification](docs/dependency-verification-20261122.md) records the compatible Angular and test-tool updates and the runtime used for these checks.
+The component suites cover 18 Java, 3 Stencil and 8 Angular cases. Angular tests run in headless Chromium. The browser API suite adds four compatibility examples, four response-validator cases and a live check of five documented responses. See the [workflow history](https://github.com/pthanureddy/developer-experience-portal-platform/actions/workflows/ci.yml) for the results at each revision and the [November 2026 verification](docs/dependency-verification-20261122.md) for earlier bundle and audit measurements.
 
 ## API surface
 
